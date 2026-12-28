@@ -1,0 +1,12 @@
+{
+  "name": "Mapa d’especialistes",
+  "short_name": "Especialistes",
+  "description": "Prototip de l’equip CODEX per al repte de Mesoestetic a MetròpolisFPLab. No és una web oficial.",
+  "lang": "ca", "id": "./", "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#050505", "theme_color": "#0d0d0d",
+  "icons": [
+    { "src": "icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
