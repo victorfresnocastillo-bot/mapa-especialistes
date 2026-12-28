@@ -1,6 +1,6 @@
 /* Guarda la web al telèfon: així obre de seguida i també amb poca cobertura. La llista de fitxers i la versió les hi posa vite.config.ts.
    La pàgina es demana sempre primer a internet, per tenir l'última versió; si en tres segons no ha arribat, surt la que hi ha desada. */
-const PECES = ["./assets/index-DiQOpXYg.css","./assets/index-Qy1Oajf8.js","./assets/logo-mesoestetic-DCiOstzs.png","./assets/maplibre-gl-worker-CLgqgpg1.mjs","./assets/noto-sans-latin-wght-normal-vJlsNZHk.woff2"], WEB = 'web-a3198fb36e', FOTOS = 'fotos'
+const PECES = ["./assets/index-DiQOpXYg.css","./assets/index-qX0F383q.js","./assets/logo-mesoestetic-DCiOstzs.png","./assets/maplibre-gl-worker-CLgqgpg1.mjs","./assets/noto-sans-latin-wght-normal-vJlsNZHk.woff2"], WEB = 'web-cb72b114cd', FOTOS = 'fotos'
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(WEB), r = await fetch('./', { cache: 'reload' }), t = await r.clone().text()
   if (!r.ok || !PECES.some((p) => p.endsWith('.js') && t.includes(p.slice(2)))) throw new Error('la pàgina encara és la d’abans') // la publicació va a mig fer: ja es desarà la propera vegada
@@ -17,5 +17,5 @@ async function peca(q, foto) {
 }
 self.addEventListener('fetch', (e) => {
   const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== location.origin) return
-  if (q.mode === 'navigate') e.respondWith(pagina(q)); else if (/\/(assets|fotos)\//.test(u.pathname)) e.respondWith(peca(q, u.pathname.includes('/fotos/')))
+  if (q.mode === 'navigate') e.respondWith(pagina(q)); else if (/\/(assets|fotos|prop)\//.test(u.pathname)) e.respondWith(peca(q, !u.pathname.includes('/assets/')))
 })
