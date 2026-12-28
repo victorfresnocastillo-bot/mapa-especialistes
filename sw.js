@@ -1,6 +1,6 @@
 /* Guarda la web al telèfon: així obre de seguida i també amb poca cobertura. La llista de fitxers i la versió les hi posa vite.config.ts.
    La pàgina es demana sempre primer a internet, per tenir l'última versió; si en tres segons no ha arribat, surt la que hi ha desada. */
-const PECES = ["./assets/index-BB4nz_My.js","./assets/index-h97DN2We.css","./assets/logo-mesoestetic-DCiOstzs.png","./assets/maplibre-gl-worker-CLgqgpg1.mjs","./assets/noto-sans-latin-wght-normal-vJlsNZHk.woff2"], WEB = 'web-3eba90e5b7', FOTOS = 'fotos-d83c0b9c'
+const PECES = ["./assets/index-CaNhLXrg.css","./assets/index-CpKJes4I.js","./assets/logo-mesoestetic-DCiOstzs.png","./assets/maplibre-gl-worker-CLgqgpg1.mjs","./assets/noto-sans-latin-wght-normal-vJlsNZHk.woff2"], WEB = 'web-61e3a4bddb', FOTOS = 'fotos-ebfdad48'
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(WEB), r = await fetch('./', { cache: 'reload' }), t = await r.clone().text()
   if (!r.ok || !PECES.some((p) => p.endsWith('.js') && t.includes(p.slice(2)))) throw new Error('la pàgina encara és la d’abans') // la publicació va a mig fer: ja es desarà la propera vegada
