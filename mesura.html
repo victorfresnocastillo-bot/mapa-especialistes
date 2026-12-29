@@ -15,14 +15,15 @@
   const b = (t) => $$('button,a').find((x) => x.checkVisibility() && (x.textContent.trim().startsWith(t) || x.getAttribute('aria-label') === t))
   const sec = (id) => $(`.barra-app [data-seccio="${id}"]`)
   const clic = (e) => { if (!e) return; const r = e.getBoundingClientRect(); e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height * 0.6 })) }
-  const toca = (t, ps) => { const e = $('.maplibregl-canvas'), q = ps.map(([x, y], i) => new Touch({ identifier: i + 1, target: e, clientX: x, clientY: y })), ara = t === 'touchend' ? [] : q; e.dispatchEvent(new TouchEvent(t, { bubbles: true, cancelable: true, touches: ara, targetTouches: ara, changedTouches: q })) }
-  const gest = async (f, ms) => { const t0 = performance.now(); toca('touchstart', f(0)); for (;;) { await new Promise(requestAnimationFrame); const p = Math.min(1, (performance.now() - t0) / ms); toca('touchmove', f(p)); if (p === 1) break } toca('touchend', f(1)) }
+  const toca = (t, ps, e = $('.maplibregl-canvas')) => { const q = ps.map(([x, y], i) => new Touch({ identifier: i + 1, target: e, clientX: x, clientY: y })), ara = t === 'touchend' ? [] : q; e.dispatchEvent(new TouchEvent(t, { bubbles: true, cancelable: true, touches: ara, targetTouches: ara, changedTouches: q })) }
+  const gest = async (f, ms, e) => { const t0 = performance.now(); toca('touchstart', f(0), e); for (;;) { await new Promise(requestAnimationFrame); const p = Math.min(1, (performance.now() - t0) / ms); toca('touchmove', f(p), e); if (p === 1) break } toca('touchend', f(1), e) }
+  const punter = (t, x, y) => $('.barra-app').dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 1, pointerType: 'touch', clientX: x, clientY: y }))
   const files = []
   let rotul
   const diu = (t) => { rotul ??= Object.assign(document.body.appendChild(document.createElement('div')), { style: 'position:fixed;z-index:99999;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);background:#fff;color:#000;font:600 13px system-ui;padding:7px 14px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 12px #0008' }); rotul.textContent = t }
   /* Una fase: fotogrames per segon i, amb un missatge posat dins de cada fotograma, quant triga la pàgina a pintar-lo tot */
   const fase = async (nom, fes) => {
-    diu('Mesurant ' + nom + '… no toquis res')
+    diu((location.pathname.includes('nova') ? '2 de 2 · ' : '1 de 2 · ') + nom + '… no toques nada')
     const d = [], pinta = []; let viu = true, a = performance.now()
     const canal = new MessageChannel(); let ini = 0; canal.port1.onmessage = () => pinta.push(performance.now() - ini)
     const p = () => { const t = performance.now(); d.push(t - a); a = t; ini = t; canal.port2.postMessage(0); if (viu) requestAnimationFrame(p) }
@@ -36,7 +37,7 @@
   const estil = document.createElement('style'), amb = async (nom, css, prova, fes) => { estil.textContent = css; window.PROVA = prova; await w(500); await fase(nom, fes); estil.textContent = ''; window.PROVA = {} }
   const comenca = async () => {
     while (!$('.app') || $('.app').dataset.entra) await w(50)
-    document.head.append(estil); diu('Mesurant… no toquis res'); await w(1500)
+    document.head.append(estil); diu('Midiendo… no toques nada'); await w(1500)
     await fase('quiet', () => w(1200))
     await fase('seccions', volta); await fase('targetes', tria)
     await amb('secc. sense mar', '', { sensemar: 1 }, volta)
@@ -47,6 +48,9 @@
     gl.setPixelRatio(2); await w(500); await fase('secc. mapa a 2x', volta); gl.setPixelRatio(devicePixelRatio); await w(500)
     clic($('.nansa')); await w(900); const cos = $('.cos')
     await fase('llista', async () => { for (const v of [16, -16, 16]) for (let i = 0; i < 34; i++) { await new Promise(requestAnimationFrame); cos.scrollTop += v } }); cos.scrollTop = 0; clic(sec('centres')); await w(900)
+    await fase('full, amb el dit', async () => { const e = $('.vista h1') ?? $('.full'), y = $('.full').getBoundingClientRect().top + 60; await gest((t) => [[200, y - 230 * Math.sin(t * 3.14)]], 1300, e); await w(500); await gest((t) => [[200, y - 260 * t]], 420, e); await w(700) }); clic(sec('centres')); await w(900)
+    Element.prototype.setPointerCapture = () => {}
+    await fase('llum, amb el dit', async () => { const r = $('.barra-app').getBoundingClientRect(), y = r.top + 30, x = (t) => r.left + r.width * (0.1 + 0.8 * (0.5 - 0.5 * Math.cos(t * 6.28))); punter('pointerdown', x(0), y); const t0 = performance.now(); for (;;) { await new Promise(requestAnimationFrame); const p = Math.min(1, (performance.now() - t0) / 1600); punter('pointermove', x(p), y); if (p === 1) break } punter('pointerup', x(1), y); await w(500) })
     await fase('mapa, un dit', () => gest((t) => [[200 - 90 * Math.sin(t * 6.28), 300 + 60 * Math.sin(t * 3.14)]], 1700))
     await fase('mapa, dos dits', async () => { await gest((t) => [[170 - 80 * t, 300], [230 + 80 * t, 300]], 1200); await w(100); await gest((t) => [[80 + 80 * t, 300], [320 - 80 * t, 300]], 1200) })
     await fase('obrir fitxa', async () => { location.hash = '#centre=0908016855'; await w(3300) })
@@ -54,7 +58,10 @@
     await fase('ruta', async () => { clic(sec('ruta')); await w(700); clic(b('Proposa')); await w(4300) })
     await fase('seccions, final', volta)
     const u = navigator.userAgent.match(/(?:Version|OS)[/ ]([\d_.]+)/g)?.join(' ') ?? ''
-    const text = `iPhone ${screen.width}x${screen.height} @${devicePixelRatio} · ${u} · ${matchMedia('(display-mode: standalone)').matches ? 'icona' : 'navegador'}\nfase                fps p95 max >25 | pintar mig p95 max\n` + files.map(([n, ...r]) => n.padEnd(19) + String(r[0]).padStart(4) + String(r[1]).padStart(4) + String(r[2]).padStart(4) + String(r[3]).padStart(4) + ' |' + String(r[4]).padStart(7) + String(r[5]).padStart(4) + String(r[6]).padStart(4)).join('\n')
+    let text = `mesura · iPhone ${screen.width}x${screen.height} @${devicePixelRatio} · ${u} · ${matchMedia('(display-mode: standalone)').matches ? 'icona' : 'navegador'}\nfase                fps p95 max >25 | pintar mig p95 max\n` + files.map(([n, ...r]) => n.padEnd(19) + String(r[0]).padStart(4) + String(r[1]).padStart(4) + String(r[2]).padStart(4) + String(r[3]).padStart(4) + ' |' + String(r[4]).padStart(7) + String(r[5]).padStart(4) + String(r[6]).padStart(4)).join('\n')
+    /* La primera passa a la segona, i la segona ensenya les dues */
+    if (!location.pathname.includes('nova')) { window.name = 'M1' + text; diu('Primera part, lista. Ara la segona…'); await w(900); location.href = 'mesura-nova.html'; return }
+    if (window.name.startsWith('M1')) { text = window.name.slice(2) + '\n\n' + text; window.name = '' }
     fetch('/resultat', { method: 'POST', body: text }).catch(() => {})
     rotul.remove(); const full = document.body.appendChild(document.createElement('div')); full.style = 'position:fixed;z-index:99999;inset:0;background:#fff;color:#000;padding:max(16px,env(safe-area-inset-top)) 12px 16px;overflow:auto;font:600 16px system-ui'
     full.innerHTML = '<p style="margin:0 0 10px">Listo. Toca «Copiar» y pégalo en el chat, o mándame una captura.</p><button style="font:600 17px system-ui;background:#000;color:#fff;border:0;border-radius:14px;padding:14px 26px">Copiar</button><pre style="font:11px/1.45 ui-monospace,Menlo,monospace;white-space:pre;margin:14px 0 0;-webkit-user-select:text;user-select:text"></pre>'
@@ -103,7 +110,7 @@
     
   
     <link rel="preload" as="style" crossorigin href="./assets/index-7Sdnusjt.css">
-    <link rel="modulepreload" crossorigin href="./assets/index-BVkt1clo.js">
+    <link rel="modulepreload" crossorigin href="./assets/index-mMi80yIK.js">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/noto-sans-latin-wght-normal-vJlsNZHk.woff2">
     <link rel="manifest" href="./manifest.webmanifest">
   </head>
@@ -297,5 +304,5 @@ postMessage(String(error))
 
     <!-- I aquí el React hi posa tota la resta -->
     <div id="arrel"></div>
-  <script type="module" crossorigin src="./assets/index-BVkt1clo.js"></script><link rel="stylesheet" crossorigin href="./assets/index-7Sdnusjt.css"></body>
+  <script type="module" crossorigin src="./assets/index-mMi80yIK.js"></script><link rel="stylesheet" crossorigin href="./assets/index-7Sdnusjt.css"></body>
 </html>
