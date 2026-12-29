@@ -53,6 +53,12 @@
     await fase('llum, amb el dit', async () => { const r = $('.barra-app').getBoundingClientRect(), y = r.top + 30, x = (t) => r.left + r.width * (0.1 + 0.8 * (0.5 - 0.5 * Math.cos(t * 6.28))); punter('pointerdown', x(0), y); const t0 = performance.now(); for (;;) { await new Promise(requestAnimationFrame); const p = Math.min(1, (performance.now() - t0) / 1600); punter('pointermove', x(p), y); if (p === 1) break } punter('pointerup', x(1), y); await w(500) })
     await fase('mapa, un dit', () => gest((t) => [[200 - 90 * Math.sin(t * 6.28), 300 + 60 * Math.sin(t * 3.14)]], 1700))
     await fase('mapa, dos dits', async () => { await gest((t) => [[170 - 80 * t, 300], [230 + 80 * t, 300]], 1200); await w(100); await gest((t) => [[80 + 80 * t, 300], [320 - 80 * t, 300]], 1200) })
+    const obre = (cx, cy, de, a) => (t) => { const r = de * (a / de) ** t; return [[cx - r * 0.7, cy + r * 0.3], [cx + r * 0.7, cy - r * 0.3]] }
+    clic(sec('centres')); await w(1300)
+    await fase('zoom fins al carrer', async () => { for (let k = 0; k < 5; k++) { await gest(obre(232, 330, 34, 150), 520); await w(60) } })
+    await fase('passejar pel carrer', async () => { for (let k = 0; k < 3; k++) { await gest((t) => [[300 - 200 * t, 420 - 160 * t]], 420); await w(260) } })
+    await fase('allunyar-se', async () => { for (let k = 0; k < 5; k++) { await gest(obre(200, 330, 150, 34), 520); await w(60) } })
+    clic(sec('centres')); await w(1500)
     await fase('obrir fitxa', async () => { location.hash = '#centre=0908016855'; await w(3300) })
     await fase('tancar fitxa', async () => { clic(b('Tanca la fitxa')); await w(1700) })
     await fase('ruta', async () => { clic(sec('ruta')); await w(700); clic(b('Proposa')); await w(4300) })
@@ -109,8 +115,8 @@
     
     
   
-    <link rel="preload" as="style" crossorigin href="./assets/index-7Sdnusjt.css">
-    <link rel="modulepreload" crossorigin href="./assets/index-al7AIl4O.js">
+    <link rel="preload" as="style" crossorigin href="./assets/index-gDvjEDOW.css">
+    <link rel="modulepreload" crossorigin href="./assets/index-BIefwnnq.js">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/noto-sans-latin-wght-normal-vJlsNZHk.woff2">
     <link rel="manifest" href="./manifest.webmanifest">
   </head>
@@ -304,5 +310,5 @@ postMessage(String(error))
 
     <!-- I aquí el React hi posa tota la resta -->
     <div id="arrel"></div>
-  <script type="module" crossorigin src="./assets/index-al7AIl4O.js"></script><link rel="stylesheet" crossorigin href="./assets/index-7Sdnusjt.css"></body>
+  <script type="module" crossorigin src="./assets/index-BIefwnnq.js"></script><link rel="stylesheet" crossorigin href="./assets/index-gDvjEDOW.css"></body>
 </html>
