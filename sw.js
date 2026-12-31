@@ -5,8 +5,8 @@
                demana un fitxer, passa per aquí, i es decideix si es dona el que hi ha desat o si es baixa.
    Qui l'usa:  l'engega main. La llista de fitxers i la versió les hi escriu vite.config quan fa la web.
    ───────────────────────────────────────────────────────────── */
-const PECES = ["./assets/index-D_jMaU0_.js","./assets/index-DllaywXZ.css","./assets/logo-mesoestetic-DCiOstzs.png","./assets/maplibre-gl-worker-CLgqgpg1.mjs","./assets/noto-sans-latin-wght-normal-vJlsNZHk.woff2"] // els fitxers del programa
-const CALAIX_WEB = 'web-aef362b2' // on es desa la web. Canvia de nom a cada versió nova
+const PECES = ["./assets/index-D4xG0EX_.css","./assets/index-DagWs8vm.js","./assets/logo-mesoestetic-DCiOstzs.png","./assets/maplibre-gl-worker-CLgqgpg1.mjs","./assets/noto-sans-latin-wght-normal-vJlsNZHk.woff2"] // els fitxers del programa
+const CALAIX_WEB = 'web-70ab6a3f' // on es desa la web. Canvia de nom a cada versió nova
 const CALAIX_FOTOS = 'fotos-409ed385' // on es desen les fotos. Només canvia de nom si canvien les fotos
 
 /* ---------- Quan hi ha una versió nova ---------- */
